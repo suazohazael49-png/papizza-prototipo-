@@ -1,0 +1,13 @@
+PAPIZZA × SKYSTUDIO — PROTOTIPO WEB
+
+1. Descomprimí el ZIP completo.
+2. Abrí index.html con Chrome, Edge o Firefox. No requiere XAMPP, Node ni instalación.
+3. Para editar, abrí la carpeta con Visual Studio Code. También podés usar Live Server.
+
+El vídeo intro.mp4 contiene los dos clips suministrados unidos, sin audio. La marca permanece desde el primer fotograma hasta el final; después se muestra una portada estática. Hay botones de saltar y repetir la intro. El vídeo horizontal se recorta para pantallas verticales.
+
+El menú, los productos y las fotografías se basan en Menu Papizza.pdf (La Picota). Los combos se compusieron con las fotos extraídas del PDF y la pizza mixta con las dos mitades del menú. El símbolo y la palabra PAPIZZA proceden del logotipo del PDF, recoloreados para el hero; se omitió el subtítulo La Picota en la marca general. No se identificó la fuente tipográfica exacta del logotipo; se usó directamente su imagen. Las tipografías de los textos son Barlow Condensed y DM Sans (Google Fonts), con fuentes de respaldo si no hay internet.
+
+El carrito calcula una cotización, no cobra ni confirma pedidos. WhatsApp envía una solicitud de confirmación de precios y disponibilidad. Precios de La Picota: confirmar precios para Centro, extras, nombres e ingredientes dudosos (especialmente Full Cheese y Mega Pizza). El contacto de Yarumela no se confirmó y no se habilitó para pedidos. No se inventaron horarios. El formulario v1.1 permite recogida sin recargo o envío a domicilio con tarifa estimada de L 35 indicada por el usuario; debe confirmarse según la dirección. El teléfono es obligatorio en ambas modalidades y la dirección solo en envío. El mensaje de WhatsApp incluye modalidad, contacto, dirección cuando corresponda, subtotal, envío y total estimado. Los productos de bebida aparecen únicamente dentro de los combos, pues no hay precios independientes en el PDF.
+
+Archivos: index.html, styles.css, app.js, assets/ (vídeo, imágenes, logotipos y PDF original). Revisar permisos de uso de imágenes y marca antes de publicación comercial.
