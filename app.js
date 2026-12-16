@@ -36,7 +36,7 @@ let introDone=false;let fallbackTimer;
 function finishIntro(){if(introDone)return;introDone=true;clearTimeout(fallbackTimer);video.pause();hero.classList.add('complete');final.inert=false;$('introBrand').setAttribute('aria-hidden','true');$('replayIntro').hidden=false;}
 function playIntro(){clearTimeout(fallbackTimer);introDone=false;hero.classList.remove('complete');final.inert=true;$('introBrand').removeAttribute('aria-hidden');$('replayIntro').hidden=true;video.currentTime=0;video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
 video.addEventListener('ended',finishIntro);video.addEventListener('error',finishIntro);video.addEventListener('timeupdate',()=>{if(video.duration)$('filmProgress').style.width=`${100*video.currentTime/video.duration}%`;});
-$('skipIntro').addEventListener('click',finishIntro);$('replayIntro').addEventListener('click',playIntro);document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')!=='#inicio')finishIntro();}));
+$('replayIntro').addEventListener('click',playIntro);document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')!=='#inicio')finishIntro();}));
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)finishIntro();else {video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
 let filter='all';const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function renderProducts(){const query=norm($('search').value.trim());const shown=products.filter(p=>(filter==='all'||p.cat===filter)&&norm(`${p.name} ${p.desc}`).includes(query));$('resultCount').textContent=`${shown.length} producto${shown.length===1?'':'s'}`;$('productGrid').innerHTML=shown.length?shown.map(p=>`<article class="product-card"><div class="product-art"><span class="product-category">${categories[p.cat]}</span><img src="assets/${p.id}.webp" alt="${p.name}" loading="lazy" width="350" height="230"></div><div class="product-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="product-bottom"><span class="product-price">${p.options.length>1?'Desde':'Precio'}<strong>${money(Math.min(...p.options.map(o=>o[1])))}</strong></span><button class="add-btn" data-add="${p.id}" aria-label="Elegir ${p.name}">Elegir +</button></div></div></article>`).join(''):'<div class="empty-result">No encontramos productos. Probá con otra búsqueda.</div>';}
@@ -95,13 +95,3 @@ $('checkout').addEventListener('submit',e=>{
  window.open(`https://wa.me/${branch[1]}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
 });updateFulfillment();renderCart();
 const updateNav=()=>{$('nav').classList.toggle('scrolled',scrollY>40);};window.addEventListener('scroll',updateNav,{passive:true});updateNav();
-
-const ribbon = document.querySelector('.ribbon');
-const ribbonControl = ribbon?.querySelector('.ribbon-control');
-if (ribbonControl) {
- ribbonControl.hidden = false;
- ribbonControl.addEventListener('click', () => {
-  const paused = ribbon.classList.toggle('is-paused');
-  ribbonControl.setAttribute('aria-label', paused ? 'Reanudar movimiento de la franja' : 'Pausar movimiento de la franja');
- });
-}
