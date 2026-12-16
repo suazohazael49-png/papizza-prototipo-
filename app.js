@@ -95,3 +95,13 @@ $('checkout').addEventListener('submit',e=>{
  window.open(`https://wa.me/${branch[1]}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
 });updateFulfillment();renderCart();
 const updateNav=()=>{$('nav').classList.toggle('scrolled',scrollY>40);};window.addEventListener('scroll',updateNav,{passive:true});updateNav();
+
+const ribbon = document.querySelector('.ribbon');
+const ribbonControl = ribbon?.querySelector('.ribbon-control');
+if (ribbonControl) {
+ ribbonControl.hidden = false;
+ ribbonControl.addEventListener('click', () => {
+  const paused = ribbon.classList.toggle('is-paused');
+  ribbonControl.setAttribute('aria-label', paused ? 'Reanudar movimiento de la franja' : 'Pausar movimiento de la franja');
+ });
+}

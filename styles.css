@@ -11,3 +11,69 @@
 .delivery-fields{display:flex;flex-direction:column;gap:8px}.delivery-fields textarea{resize:vertical;min-height:76px}.order-breakdown{margin-top:7px}.cost-line{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;padding:4px 0;color:var(--muted)}.cost-line strong{color:var(--cream);font-size:13px}.checkout #phoneHint{margin-bottom:4px}.checkout #deliveryAddress:focus,.checkout #customerPhone:focus,.checkout #fulfillment:focus{outline:2px solid var(--red);outline-offset:1px}
 
 .fulfillment-group{border:0;padding:0;margin:6px 0 0}.fulfillment-group legend{font-size:12px;font-weight:800;margin-bottom:8px}.fulfillment-options{display:grid;grid-template-columns:1fr;gap:8px}.fulfillment-card{position:relative;display:block}.fulfillment-card input{position:absolute;opacity:0;pointer-events:none}.fulfillment-ui{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;background:#111;transition:border-color .18s ease,background .18s ease,transform .18s ease;min-height:48px}.fulfillment-ui svg{width:20px;height:20px;flex:0 0 auto}.fulfillment-card input:checked + .fulfillment-ui{border-color:var(--red);background:linear-gradient(180deg,#3a0b0b,#181010)}.fulfillment-card input:focus-visible + .fulfillment-ui{outline:2px solid var(--gold);outline-offset:2px}.fulfillment-card:hover .fulfillment-ui{border-color:#ffffff45;transform:translateY(-1px)}
+
+/* Franja de Papizza y enlaces al pie. */
+.ribbon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(56px, 4vw, 76px);
+}
+.ribbon-track {
+  display: flex;
+  flex: none;
+  width: max-content;
+  animation: papizza-ribbon-scroll 34s linear infinite;
+}
+.ribbon-cycle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  gap: clamp(17px, 2vw, 38px);
+  min-width: 100vw;
+  padding-inline: clamp(10px, 1vw, 19px);
+}
+.ribbon-cycle b { padding: 0; }
+.ribbon.is-paused .ribbon-track { animation-play-state: paused; }
+@keyframes papizza-ribbon-scroll {
+  to { transform: translateX(-50%); }
+}
+.ribbon-control {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffd4a180;
+  border-radius: 8px;
+  background: #8d0908;
+  color: #fff;
+  cursor: pointer;
+}
+.ribbon-control[hidden] { display: none; }
+.ribbon-control span {
+  width: 11px;
+  height: 14px;
+  border-inline: 3px solid currentColor;
+}
+.ribbon.is-paused .ribbon-control span {
+  width: 0;
+  height: 0;
+  border: 7px solid transparent;
+  border-right: 0;
+  border-left: 10px solid currentColor;
+}
+.footer-top .footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 15px;
+}
+.footer-social a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-control { display: none; }
+}
