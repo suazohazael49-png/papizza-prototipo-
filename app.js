@@ -30,17 +30,159 @@ const products=[
  combo('combo-familiar','Familiar clásico','1 pizza de pepperoni, 6 panes de ajo y 1 refresco de 2 litros.',429),
  combo('combo-especial-familiar','Especial familiar','1 gigante Deluxe, 12 pechurricas, 6 panes de ajo y 1 refresco de 2 litros.',739)
 ];
-const categories={pizzas:'Pizzas',complementos:'Complementos',combos:'Combos'};
-const hero=$('inicio'),video=$('introVideo'),final=$('heroFinal');
-let introDone=false;let fallbackTimer;
-function finishIntro(){if(introDone)return;introDone=true;clearTimeout(fallbackTimer);video.pause();hero.classList.add('complete');final.inert=false;$('introBrand').setAttribute('aria-hidden','true');$('replayIntro').hidden=false;}
-function playIntro(){clearTimeout(fallbackTimer);introDone=false;hero.classList.remove('complete');final.inert=true;$('introBrand').removeAttribute('aria-hidden');$('replayIntro').hidden=true;video.currentTime=0;video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
-video.addEventListener('ended',finishIntro);video.addEventListener('error',finishIntro);video.addEventListener('timeupdate',()=>{if(video.duration)$('filmProgress').style.width=`${100*video.currentTime/video.duration}%`;});
-$('replayIntro').addEventListener('click',playIntro);document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')!=='#inicio')finishIntro();}));
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)finishIntro();else {video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
-let filter='all';const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function renderProducts(){const query=norm($('search').value.trim());const shown=products.filter(p=>(filter==='all'||p.cat===filter)&&norm(`${p.name} ${p.desc}`).includes(query));$('resultCount').textContent=`${shown.length} producto${shown.length===1?'':'s'}`;$('productGrid').innerHTML=shown.length?shown.map(p=>`<article class="product-card"><div class="product-art"><span class="product-category">${categories[p.cat]}</span><img src="assets/${p.id}.webp" alt="${p.name}" loading="lazy" width="350" height="230"></div><div class="product-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="product-bottom"><span class="product-price">${p.options.length>1?'Desde':'Precio'}<strong>${money(Math.min(...p.options.map(o=>o[1])))}</strong></span><button class="add-btn" data-add="${p.id}" aria-label="Elegir ${p.name}">Elegir +</button></div></div></article>`).join(''):'<div class="empty-result">No encontramos productos. Probá con otra búsqueda.</div>';}
-$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});renderProducts();});$('search').addEventListener('input',renderProducts);$('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)openProduct(b.dataset.add);});$('featureCombo').addEventListener('click',()=>openProduct('combo-personal'));renderProducts();
+const categories = {
+ pizzas: 'Pizzas',
+ complementos: 'Complementos',
+ combos: 'Combos',
+ bebidas: 'Bebidas',
+};
+const drinks = [
+ {id:'refresco-portatil', name:'Refresco portátil', desc:'Acompaña los combos personales y el clásico mediano.', cat:'bebidas', image:'combo-personal'},
+ {id:'refresco-familiar', name:'Refresco de 2 litros', desc:'Acompaña los combos familiares y el especial mediano.', cat:'bebidas', image:'combo-especial-mediano'},
+];
+const menuItems = [...products, ...drinks];
+const combos = products.filter(product => product.cat === 'combos');
+const norm = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let filter = 'all';
+
+function productCard(product) {
+ const {id, name, desc, cat, image, options} = product;
+ const art = image
+  ? `<div class="drink-packshot ${id}"><img src="assets/${image}.webp" alt="" loading="lazy"></div>`
+  : `<img src="assets/${id}.webp" alt="" loading="lazy" width="350" height="230">`;
+ const action = options ? `
+  <span class="product-price">${options.length > 1 ? 'Desde' : 'Precio'}<strong>${money(Math.min(...options.map(option => option[1])))}</strong></span>
+  <button type="button" class="add-btn" data-add="${id}" aria-label="Elegir ${name}">Elegir +</button>` : `
+  <span class="product-price">Incluido en combos</span>
+  <a class="add-btn" href="#combos">Ver combos</a>`;
+ return `<article class="product-card">
+  <div class="product-art product-art--${cat}">
+   ${art}
+  </div>
+  <div class="product-body">
+   <h4>${name}</h4><p>${desc}</p>
+   <div class="product-bottom">${action}</div>
+  </div>
+ </article>`;
+}
+
+function renderProducts() {
+ const query = norm($('search').value.trim());
+ const shown = menuItems.filter(item => (filter === 'all' || item.cat === filter)
+  && norm(`${item.name} ${item.desc} ${categories[item.cat]}`).includes(query));
+ $('resultCount').textContent = `${shown.length} resultado${shown.length === 1 ? '' : 's'}`;
+ const sections = Object.entries(categories).map(([category, title]) => {
+  const items = shown.filter(item => item.cat === category);
+  if (!items.length) return '';
+  return `<section class="menu-category" aria-labelledby="menu-${category}">
+   <h3 class="menu-category-title" id="menu-${category}">${title}</h3>
+   <div class="product-grid">${items.map(item => productCard(item)).join('')}</div>
+  </section>`;
+ });
+ $('productGrid').innerHTML = shown.length
+  ? sections.join('')
+  : '<p class="empty-result">No encontramos productos. Probá con otra búsqueda.</p>';
+}
+
+function chooseProduct(event) {
+ const button = event.target.closest('[data-add]');
+ if (button) openProduct(button.dataset.add);
+}
+
+$('filters').addEventListener('click', event => {
+ const button = event.target.closest('[data-filter]');
+ if (!button) return;
+ filter = button.dataset.filter;
+ $('filters').querySelectorAll('[data-filter]').forEach(item => {
+  item.classList.toggle('active', item === button);
+  item.setAttribute('aria-pressed', String(item === button));
+ });
+ renderProducts();
+});
+$('search').addEventListener('input', renderProducts);
+$('productGrid').addEventListener('click', chooseProduct);
+renderProducts();
+
+const coverVideo = $('introVideo');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function syncCoverVideo() {
+ if (reducedMotion.matches || navigator.connection?.saveData) {
+  coverVideo.pause();
+  coverVideo.classList.remove('has-frame');
+  return;
+ }
+ if (!coverVideo.getAttribute('src')) coverVideo.src = coverVideo.dataset.src;
+ coverVideo.play().catch(() => coverVideo.classList.remove('has-frame'));
+}
+
+coverVideo.addEventListener('playing', () => coverVideo.classList.toggle('has-frame', !reducedMotion.matches));
+coverVideo.addEventListener('error', () => coverVideo.classList.remove('has-frame'));
+reducedMotion.addEventListener('change', syncCoverVideo);
+syncCoverVideo();
+
+const comboSection = $('combos');
+const comboImage = $('comboImage');
+const comboInfo = $('comboInfo');
+const featureCombo = $('featureCombo');
+const comboDots = $('comboDots');
+let comboIndex = 0;
+let carouselVisible = false;
+let rotationTimer;
+
+const dotButtons = combos.map((combo, index) => {
+ const dot = document.createElement('button');
+ dot.type = 'button';
+ dot.setAttribute('aria-label', combo.name);
+ dot.setAttribute('aria-controls', 'comboInfo comboImage');
+ dot.setAttribute('aria-current', String(index === comboIndex));
+ dot.addEventListener('click', () => {
+  showCombo(index, true);
+  resetRotation();
+ });
+ return dot;
+});
+comboDots.append(...dotButtons);
+comboDots.hidden = false;
+
+function showCombo(index, announce = false) {
+ dotButtons[comboIndex].setAttribute('aria-current', 'false');
+ comboIndex = (index + combos.length) % combos.length;
+ const combo = combos[comboIndex];
+ const price = money(combo.options[0][1]);
+ $('comboName').textContent = combo.name;
+ $('comboDescription').textContent = combo.desc;
+ $('comboPrice').textContent = price;
+ comboImage.src = `assets/${combo.id}.webp`;
+ dotButtons[comboIndex].setAttribute('aria-current', 'true');
+ if (announce) $('comboStatus').textContent = `${combo.name}, ${price}. Combo ${comboIndex + 1} de ${combos.length}.`;
+ if (!reducedMotion.matches && comboInfo.animate) {
+  const fade = [{opacity: .35, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}];
+  comboInfo.animate(fade, {duration: 230, easing: 'ease-out'});
+  comboImage.animate(fade, {duration: 310, easing: 'ease-out'});
+ }
+ const nextImage = new Image();
+ nextImage.src = `assets/${combos[(comboIndex + 1) % combos.length].id}.webp`;
+}
+
+function resetRotation() {
+ window.clearInterval(rotationTimer);
+ if (reducedMotion.matches || !carouselVisible) return;
+ rotationTimer = window.setInterval(() => {
+  if (!document.hidden && !document.querySelector('dialog[open]')) {
+   showCombo(comboIndex + 1);
+  }
+ }, 5400);
+}
+
+featureCombo.addEventListener('click', () => openProduct(combos[comboIndex].id));
+reducedMotion.addEventListener('change', resetRotation);
+const carouselObserver = new IntersectionObserver(([entry]) => {
+ carouselVisible = entry.isIntersecting;
+ resetRotation();
+}, {threshold: .28});
+carouselObserver.observe(comboSection);
+
 let current=null,qty=1,selected=0,toastTimer;
 function showDialog(d){if(!d.open){d.showModal();document.body.style.overflow='hidden';}}
 function closeDialog(d){if(d.open)d.close();}
@@ -81,9 +223,9 @@ $('customerPhone').addEventListener('input',()=> $('customerPhone').setCustomVal
 
 const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function details(x){return [x.option,x.cheese?'Orilla de queso extra':'',x.topping?`Topping extra${x.note?' ('+x.note+')':''}`:''].filter(Boolean).join(' · ');}
-function renderCart(){$('cartCount').textContent=cart.reduce((sum,x)=>sum+x.qty,0);updateTotals();$('sendOrder').disabled=!cart.length;$('cartItems').innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(p=>p.id===x.id);return `<article class="cart-line"><img src="assets/${p.id}.webp" alt=""><div><h3>${p.name}</h3><p>${safe(details(x))}</p><div class="stepper"><button type="button" data-action="minus" data-index="${i}" aria-label="Reducir cantidad de ${p.name}">−</button><span>${x.qty}</span><button type="button" data-action="plus" data-index="${i}" aria-label="Aumentar cantidad de ${p.name}">+</button><button type="button" class="remove" data-action="remove" data-index="${i}">Quitar</button></div></div><strong>${money(x.qty*x.unit)}</strong></article>`;}).join(''):'<p style="color:#bcb4ae;padding:24px 0">Todavía no agregaste productos. Explorá el menú y elegí tus favoritos.</p>';}
+function renderCart(){$('cartCount').textContent=cart.reduce((sum,x)=>sum+x.qty,0);updateTotals();$('sendOrder').disabled=!cart.length;$('cartItems').innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(p=>p.id===x.id);return `<article class="cart-line"><img src="assets/${p.id}.webp" alt=""><div><h3>${p.name}</h3><p>${safe(details(x))}</p><div class="stepper"><button type="button" data-action="minus" data-index="${i}" aria-label="Reducir cantidad de ${p.name}">−</button><span>${x.qty}</span><button type="button" data-action="plus" data-index="${i}" aria-label="Aumentar cantidad de ${p.name}">+</button><button type="button" class="remove" data-action="remove" data-index="${i}">Quitar</button></div></div><strong>${money(x.qty*x.unit)}</strong></article>`;}).join(''):'<p class="cart-empty">Todavía no agregaste productos. Explorá el menú y elegí tus favoritos.</p>';}
 $('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const i=Number(b.dataset.index);if(!cart[i])return;if(b.dataset.action==='remove')cart.splice(i,1);else if(b.dataset.action==='minus'){if(--cart[i].qty<=0)cart.splice(i,1);}else cart[i].qty=Math.min(99,cart[i].qty+1);saveCart();});
-$('openCart').addEventListener('click',()=>{finishIntro();renderCart();showDialog($('cartDialog'));});
+$('openCart').addEventListener('click',()=>{renderCart();showDialog($('cartDialog'));});
 $('checkout').addEventListener('submit',e=>{
  e.preventDefault();if(!cart.length)return;
  const branches={picota:['La Picota','50487688118'],centro:['Centro','50498844211']},branch=branches[$('branch').value];if(!branch)return;
