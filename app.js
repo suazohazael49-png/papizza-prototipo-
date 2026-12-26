@@ -104,49 +104,49 @@ $('productGrid').addEventListener('click', chooseProduct);
 renderProducts();
 
 const coverVideo = $('introVideo');
-const videoControl = $('videoControl');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function showVideoState(playing) {
- videoControl.classList.toggle('is-playing', playing);
- $('videoLabel').textContent = playing ? 'Pausar video' : 'Reproducir video';
-}
-
-function playCoverVideo() {
+function syncCoverVideo() {
+ if (reducedMotion.matches || navigator.connection?.saveData) {
+  coverVideo.pause();
+  coverVideo.classList.remove('has-frame');
+  return;
+ }
  if (!coverVideo.getAttribute('src')) coverVideo.src = coverVideo.dataset.src;
- coverVideo.play().catch(() => showVideoState(false));
+ coverVideo.play().catch(() => coverVideo.classList.remove('has-frame'));
 }
 
-videoControl.hidden = false;
-coverVideo.addEventListener('playing', () => {
- coverVideo.classList.add('has-frame');
- showVideoState(true);
-});
-coverVideo.addEventListener('pause', () => showVideoState(false));
-coverVideo.addEventListener('error', () => {
- coverVideo.classList.remove('has-frame');
- coverVideo.removeAttribute('src');
- showVideoState(false);
-});
-videoControl.addEventListener('click', () => {
- if (coverVideo.paused) playCoverVideo();
- else coverVideo.pause();
-});
-reducedMotion.addEventListener('change', event => {
- if (event.matches) coverVideo.pause();
-});
-if (!reducedMotion.matches && !navigator.connection?.saveData) playCoverVideo();
+coverVideo.addEventListener('playing', () => coverVideo.classList.toggle('has-frame', !reducedMotion.matches));
+coverVideo.addEventListener('error', () => coverVideo.classList.remove('has-frame'));
+reducedMotion.addEventListener('change', syncCoverVideo);
+syncCoverVideo();
+
 const comboSection = $('combos');
 const comboImage = $('comboImage');
 const comboInfo = $('comboInfo');
 const featureCombo = $('featureCombo');
-const comboToggle = $('comboToggle');
+const comboDots = $('comboDots');
 let comboIndex = 0;
-let autoRotate = !reducedMotion.matches;
 let carouselVisible = false;
 let rotationTimer;
 
+const dotButtons = combos.map((combo, index) => {
+ const dot = document.createElement('button');
+ dot.type = 'button';
+ dot.setAttribute('aria-label', combo.name);
+ dot.setAttribute('aria-controls', 'comboInfo comboImage');
+ dot.setAttribute('aria-current', String(index === comboIndex));
+ dot.addEventListener('click', () => {
+  showCombo(index, true);
+  resetRotation();
+ });
+ return dot;
+});
+comboDots.append(...dotButtons);
+comboDots.hidden = false;
+
 function showCombo(index, announce = false) {
+ dotButtons[comboIndex].setAttribute('aria-current', 'false');
  comboIndex = (index + combos.length) % combos.length;
  const combo = combos[comboIndex];
  const price = money(combo.options[0][1]);
@@ -154,8 +154,7 @@ function showCombo(index, announce = false) {
  $('comboDescription').textContent = combo.desc;
  $('comboPrice').textContent = price;
  comboImage.src = `assets/${combo.id}.webp`;
- featureCombo.setAttribute('aria-label', `Ver ${combo.name}`);
- $('comboPosition').textContent = `${comboIndex + 1} / ${combos.length}`;
+ dotButtons[comboIndex].setAttribute('aria-current', 'true');
  if (announce) $('comboStatus').textContent = `${combo.name}, ${price}. Combo ${comboIndex + 1} de ${combos.length}.`;
  if (!reducedMotion.matches && comboInfo.animate) {
   const fade = [{opacity: .35, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}];
@@ -166,38 +165,18 @@ function showCombo(index, announce = false) {
  nextImage.src = `assets/${combos[(comboIndex + 1) % combos.length].id}.webp`;
 }
 
-function setCarouselPlayback(playing) {
- autoRotate = playing;
- comboToggle.textContent = playing ? 'Pausar carrusel' : 'Reproducir carrusel';
- resetRotation();
-}
-
 function resetRotation() {
  window.clearInterval(rotationTimer);
- if (!autoRotate || !carouselVisible) return;
+ if (reducedMotion.matches || !carouselVisible) return;
  rotationTimer = window.setInterval(() => {
-  const pointerOnCarousel = matchMedia('(hover: hover)').matches && comboSection.matches(':hover');
-  const focusInCarousel = comboSection.contains(document.activeElement) && document.activeElement !== comboToggle;
-  if (!document.hidden && !pointerOnCarousel && !focusInCarousel && !document.querySelector('dialog[open]')) {
+  if (!document.hidden && !document.querySelector('dialog[open]')) {
    showCombo(comboIndex + 1);
   }
  }, 5400);
 }
 
-function stepCombo(step) {
- showCombo(comboIndex + step, true);
- resetRotation();
-}
-
 featureCombo.addEventListener('click', () => openProduct(combos[comboIndex].id));
-$('previousCombo').addEventListener('click', () => stepCombo(-1));
-$('nextCombo').addEventListener('click', () => stepCombo(1));
-comboToggle.addEventListener('click', () => setCarouselPlayback(!autoRotate));
-reducedMotion.addEventListener('change', event => {
- if (event.matches) setCarouselPlayback(false);
-});
-$('comboControls').hidden = false;
-setCarouselPlayback(autoRotate);
+reducedMotion.addEventListener('change', resetRotation);
 const carouselObserver = new IntersectionObserver(([entry]) => {
  carouselVisible = entry.isIntersecting;
  resetRotation();

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=papizza-visual-2">
+  <link rel="stylesheet" href="styles.css?v=papizza-visual-3">
 </head>
 <body>
   <a class="skip-link" href="#menu">Ir al menú</a>
@@ -38,7 +38,7 @@
     <section class="hero" id="inicio" aria-labelledby="heroTitle">
       <div class="hero-media" aria-hidden="true">
         <img src="assets/poster.jpg" alt="" width="1280" height="720" fetchpriority="high">
-        <video id="introVideo" data-src="assets/papizza-video-portada.mp4" muted loop playsinline preload="none"></video>
+        <video id="introVideo" data-src="assets/papizza-video-portada.mp4" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none"></video>
       </div>
       <div class="hero-inner">
         <div class="hero-copy">
@@ -50,10 +50,6 @@
             <a class="btn btn-ghost" href="#sucursales">Nuestras sucursales</a>
           </div>
         </div>
-        <button class="video-trigger" type="button" id="videoControl" aria-controls="introVideo" hidden>
-          <span class="video-icon" aria-hidden="true"></span>
-          <span id="videoLabel">Reproducir video</span>
-        </button>
       </div>
     </section>
 
@@ -83,7 +79,7 @@
             <p id="comboDescription">Una pizza de pepperoni, tres panes de ajo y un refresco portátil.</p>
             <div class="feature-actions">
               <strong class="feature-price" id="comboPrice">L 159</strong>
-              <button type="button" class="btn btn-dark" id="featureCombo" aria-label="Ver combo personal">Ver combo <span aria-hidden="true">→</span></button>
+              <button type="button" class="btn btn-dark" id="featureCombo" aria-describedby="comboName">Ver combo</button>
             </div>
           </div>
         </div>
@@ -91,13 +87,8 @@
           <img id="comboImage" src="assets/combo-personal.webp" alt="" width="457" height="380" loading="lazy">
         </div>
       </div>
-      <div class="carousel-controls" role="group" aria-label="Controles de los combos" id="comboControls" hidden>
-        <button class="carousel-arrow" type="button" id="previousCombo" aria-label="Combo anterior">←</button>
-        <span class="carousel-position" id="comboPosition" aria-label="Posición en el carrusel">1 / 6</span>
-        <button class="carousel-arrow" type="button" id="nextCombo" aria-label="Siguiente combo">→</button>
-        <button class="carousel-toggle" type="button" id="comboToggle">Pausar carrusel</button>
-        <span class="visually-hidden" id="comboStatus" role="status"></span>
-      </div>
+      <div class="combo-dots" role="group" aria-label="Elegí un combo" id="comboDots" hidden></div>
+      <span class="visually-hidden" id="comboStatus" role="status"></span>
     </section>
 
     <section class="section menu-section" id="menu" aria-labelledby="menuTitle">
@@ -234,6 +225,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" aria-live="polite"></div>
-  <script src="app.js?v=papizza-visual-2" defer></script>
+  <script src="app.js?v=papizza-visual-3" defer></script>
 </body>
 </html>

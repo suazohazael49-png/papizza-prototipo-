@@ -123,7 +123,7 @@ fieldset { margin: 0; padding: 0; border: 0; }
   min-height: clamp(570px, 48vw, 735px);
 }
 .hero-media, .hero::after { position: absolute; inset: 0; z-index: -1; }
-.hero-media { left: 25%; overflow: hidden; }
+.hero-media { left: 25%; overflow: hidden; pointer-events: none; }
 .hero-media :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-media video { opacity: 0; }
 .hero-media video.has-frame { opacity: 1; }
@@ -184,34 +184,6 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .btn-ghost:hover { border-color: var(--cream); background: #241411bb; }
 .btn-dark { color: var(--cream); background: var(--dark); }
 .btn-dark:hover { background: #2b1917; }
-.video-trigger {
-  position: absolute;
-  right: 0;
-  bottom: 26px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 43px;
-  padding: 5px 12px;
-  border: 1px solid #fff1db69;
-  border-radius: 6px;
-  background: #21120de6;
-  color: var(--cream);
-  font-size: .82rem;
-  font-weight: 800;
-}
-.video-trigger:hover { border-color: var(--cream); }
-.video-icon {
-  display: inline-block;
-  border-block: 5px solid transparent;
-  border-left: 7px solid var(--gold);
-}
-.video-trigger.is-playing .video-icon {
-  width: 8px;
-  height: 10px;
-  border: 0;
-  border-inline: 2px solid var(--gold);
-}
 .external-arrow {
   display: inline-block;
   position: relative;
@@ -401,14 +373,14 @@ fieldset { margin: 0; padding: 0; border: 0; }
   color: var(--cream);
   background: linear-gradient(145deg, #780806, #650706 60%, #470809);
 }
-.feature, .carousel-controls { width: min(100%, var(--section-width)); margin-inline: auto; }
 .feature {
+  width: min(100%, var(--section-width));
+  margin-inline: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: clamp(390px, 46vw, 650px);
   align-items: center;
   gap: 18px;
-  border-bottom: 1px solid #ffb3974d;
 }
 .feature-copy { padding-block: clamp(30px, 5vw, 66px); }
 .feature h2 { font-size: clamp(4rem, 9.1vw, 8.4rem); }
@@ -430,27 +402,27 @@ fieldset { margin: 0; padding: 0; border: 0; }
   object-fit: contain;
   filter: drop-shadow(0 19px 22px #300000ad);
 }
-.carousel-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 15px;
-  font-size: .83rem;
-  font-weight: 800;
-}
-.carousel-controls button {
+.combo-dots { display: flex; justify-content: center; margin-inline: auto; }
+.combo-dots button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 44px;
   min-height: 44px;
-  border-radius: 7px;
-  border: 1px solid #ff997f90;
-  background: #220d0c55;
-  color: var(--cream);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
 }
-.carousel-controls button:hover { background: var(--dark); }
-.carousel-controls :focus-visible { outline-color: var(--gold); }
-.carousel-arrow { min-width: 44px; font-size: 1.1rem; }
-.carousel-position { padding-inline: 3px; min-width: 38px; text-align: center; color: var(--gold); }
-.carousel-toggle { padding-inline: 12px; margin-left: 5px; }
+.combo-dots button::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 1px solid #ffe8d5;
+  border-radius: 50%;
+}
+.combo-dots button:hover::before { background: #ffe8d5; }
+.combo-dots button[aria-current="true"]::before { border-color: var(--gold); background: var(--gold); }
+.combo-dots button:focus-visible { outline-color: var(--gold); outline-offset: -5px; }
 
 .branches { margin-bottom: clamp(44px, 6vw, 92px); }
 .branch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -624,14 +596,13 @@ dialog h2 { font-size: clamp(2.5rem, 5vw, 3.65rem); }
   .hero::after {
     background: linear-gradient(180deg, transparent 16%, #10101037 31%, #101010f5 60%, var(--dark) 66%);
   }
-  .hero-inner { padding-block: 0 65px; }
+  .hero-inner { padding-block: 0 42px; }
   .hero-copy { width: 100%; }
   .hero .eyebrow { margin-bottom: 12px; }
   .hero h1 { font-size: clamp(3.5rem, 14vw, 5.18rem); }
   .hero-text { margin-top: 13px; font-size: .94rem; }
   .hero-actions { margin-top: 17px; gap: 8px; }
   .hero .btn { gap: 8px; padding-inline: 11px; font-size: .84rem; }
-  .video-trigger { bottom: 12px; left: 0; right: auto; min-height: 37px; }
   .ribbon { min-height: 46px; }
   .ribbon-cycle { font-size: 1.17rem; }
   .section-head { align-items: start; flex-direction: column; gap: 9px; margin-bottom: 16px; }
