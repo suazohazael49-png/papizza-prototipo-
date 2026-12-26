@@ -3,22 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#261411">
+  <meta name="theme-color" content="#101010">
   <meta name="description" content="Pizzas, combos y complementos de Papizza en La Paz, Honduras. Explorá el menú y armá tu pedido.">
   <title>Papizza | Pizzería en La Paz</title>
   <link rel="icon" href="assets/symbol-red.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=papizza-visual-1">
+  <link rel="stylesheet" href="styles.css?v=papizza-visual-2">
 </head>
 <body>
   <a class="skip-link" href="#menu">Ir al menú</a>
   <header class="nav" id="nav">
     <div class="nav-inner">
       <a class="nav-brand" href="#inicio" aria-label="Papizza, inicio">
-        <img class="nav-symbol" src="assets/symbol-cream.png" alt="" width="36" height="36">
-        <img class="nav-wordmark" src="assets/wordmark-cream.png" alt="Papizza" width="111" height="19">
+        <img class="nav-logo" src="assets/brand-cream.png" alt="Papizza" width="545" height="230">
       </a>
       <nav aria-label="Navegación principal">
         <a href="#menu">Menú</a>
@@ -37,10 +36,10 @@
 
   <main>
     <section class="hero" id="inicio" aria-labelledby="heroTitle">
-      <picture class="hero-media">
-        <source media="(max-width: 680px)" srcset="assets/papizza-portada-900.webp">
-        <img src="assets/papizza-portada.webp" alt="" width="1536" height="1024" fetchpriority="high">
-      </picture>
+      <div class="hero-media" aria-hidden="true">
+        <img src="assets/poster.jpg" alt="" width="1280" height="720" fetchpriority="high">
+        <video id="introVideo" data-src="assets/papizza-video-portada.mp4" muted loop playsinline preload="none"></video>
+      </div>
       <div class="hero-inner">
         <div class="hero-copy">
           <p class="eyebrow"><span class="label-line" aria-hidden="true"></span> La Paz, Honduras</p>
@@ -51,8 +50,9 @@
             <a class="btn btn-ghost" href="#sucursales">Nuestras sucursales</a>
           </div>
         </div>
-        <button class="video-trigger" type="button" id="replayIntro" aria-haspopup="dialog">
-          <span class="play-icon" aria-hidden="true"></span> Ver video
+        <button class="video-trigger" type="button" id="videoControl" aria-controls="introVideo" hidden>
+          <span class="video-icon" aria-hidden="true"></span>
+          <span id="videoLabel">Reproducir video</span>
         </button>
       </div>
     </section>
@@ -74,10 +74,36 @@
       </div>
     </div>
 
+    <section class="combos" id="combos" aria-labelledby="comboTitle" aria-roledescription="carrusel">
+      <div class="feature">
+        <div class="feature-copy">
+          <h2 id="comboTitle">El plan<br>perfecto<span>.</span></h2>
+          <div id="comboInfo" class="feature-details">
+            <h3 class="feature-name" id="comboName">Combo personal</h3>
+            <p id="comboDescription">Una pizza de pepperoni, tres panes de ajo y un refresco portátil.</p>
+            <div class="feature-actions">
+              <strong class="feature-price" id="comboPrice">L 159</strong>
+              <button type="button" class="btn btn-dark" id="featureCombo" aria-label="Ver combo personal">Ver combo <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="feature-art">
+          <img id="comboImage" src="assets/combo-personal.webp" alt="" width="457" height="380" loading="lazy">
+        </div>
+      </div>
+      <div class="carousel-controls" role="group" aria-label="Controles de los combos" id="comboControls" hidden>
+        <button class="carousel-arrow" type="button" id="previousCombo" aria-label="Combo anterior">←</button>
+        <span class="carousel-position" id="comboPosition" aria-label="Posición en el carrusel">1 / 6</span>
+        <button class="carousel-arrow" type="button" id="nextCombo" aria-label="Siguiente combo">→</button>
+        <button class="carousel-toggle" type="button" id="comboToggle">Pausar carrusel</button>
+        <span class="visually-hidden" id="comboStatus" role="status"></span>
+      </div>
+    </section>
+
     <section class="section menu-section" id="menu" aria-labelledby="menuTitle">
       <div class="section-head">
         <h2 id="menuTitle">El menú<span>.</span></h2>
-        <p>Elegí tu pizza, el tamaño y los extras. También podés pedir combos y complementos.</p>
+        <p>Encontrá tus pizzas, combos, complementos y bebidas. Elegí el tamaño y los extras al armar tu pedido.</p>
       </div>
       <div class="menu-tools">
         <div class="filters" id="filters" role="group" aria-label="Categorías del menú">
@@ -85,6 +111,7 @@
           <button type="button" data-filter="pizzas" aria-pressed="false">Pizzas</button>
           <button type="button" data-filter="complementos" aria-pressed="false">Complementos</button>
           <button type="button" data-filter="combos" aria-pressed="false">Combos</button>
+          <button type="button" data-filter="bebidas" aria-pressed="false">Bebidas</button>
         </div>
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -97,24 +124,8 @@
         <span id="resultCount" aria-live="polite"></span>
         <a href="assets/menu-original.pdf" target="_blank" rel="noopener">Menú en PDF <span class="external-arrow" aria-hidden="true"></span></a>
       </div>
-      <div id="productGrid" class="product-grid"></div>
+      <div id="productGrid" class="menu-results"></div>
       <p class="menu-disclaimer">Precios del menú de La Picota en lempiras, sujetos a confirmación por sucursal.</p>
-    </section>
-
-    <section class="section" id="combos" aria-labelledby="comboTitle">
-      <div class="feature">
-        <div class="feature-copy">
-          <h2 id="comboTitle">Combo<br>personal<span>.</span></h2>
-          <p>Una pizza de pepperoni, tres panes de ajo y un refresco.</p>
-          <div class="feature-actions">
-            <strong class="feature-price">L 159</strong>
-            <button type="button" class="btn btn-cream" id="featureCombo">Elegir combo <span aria-hidden="true">→</span></button>
-          </div>
-        </div>
-        <div class="feature-art">
-          <img src="assets/combo-personal.webp" alt="Combo de pizza de pepperoni, pan de ajo y refresco" width="457" height="380" loading="lazy">
-        </div>
-      </div>
     </section>
 
     <section class="section branches" id="sucursales" aria-labelledby="branchesTitle">
@@ -154,11 +165,6 @@
       <small>Diseño por SkyStudio</small>
     </div>
   </footer>
-
-  <dialog id="introDialog" class="intro-dialog" aria-label="Video de Papizza">
-    <button type="button" class="close" data-close="introDialog" aria-label="Cerrar video">×</button>
-    <video id="introVideo" src="assets/intro.mp4" poster="assets/poster.jpg" controls playsinline preload="none"></video>
-  </dialog>
 
   <dialog id="productDialog" class="product-dialog" aria-labelledby="detailName">
     <form id="productForm">
@@ -228,6 +234,6 @@
     </form>
   </dialog>
   <div id="toast" role="status" class="toast" aria-live="polite"></div>
-  <script src="app.js?v=papizza-visual-1" defer></script>
+  <script src="app.js?v=papizza-visual-2" defer></script>
 </body>
 </html>

@@ -30,20 +30,183 @@ const products=[
  combo('combo-familiar','Familiar clásico','1 pizza de pepperoni, 6 panes de ajo y 1 refresco de 2 litros.',429),
  combo('combo-especial-familiar','Especial familiar','1 gigante Deluxe, 12 pechurricas, 6 panes de ajo y 1 refresco de 2 litros.',739)
 ];
-const categories={pizzas:'Pizzas',complementos:'Complementos',combos:'Combos'};
-let filter='all';const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function renderProducts(){const query=norm($('search').value.trim());const shown=products.filter(p=>(filter==='all'||p.cat===filter)&&norm(`${p.name} ${p.desc}`).includes(query));$('resultCount').textContent=`${shown.length} producto${shown.length===1?'':'s'}`;$('productGrid').innerHTML=shown.length?shown.map(p=>`<article class="product-card"><div class="product-art"><span class="product-category">${categories[p.cat]}</span><img src="assets/${p.id}.webp" alt="${p.name}" loading="lazy" width="350" height="230"></div><div class="product-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="product-bottom"><span class="product-price">${p.options.length>1?'Desde':'Precio'}<strong>${money(Math.min(...p.options.map(o=>o[1])))}</strong></span><button class="add-btn" data-add="${p.id}" aria-label="Elegir ${p.name}">Elegir +</button></div></div></article>`).join(''):'<div class="empty-result">No encontramos productos. Probá con otra búsqueda.</div>';}
-$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});renderProducts();});$('search').addEventListener('input',renderProducts);$('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)openProduct(b.dataset.add);});$('featureCombo').addEventListener('click',()=>openProduct('combo-personal'));renderProducts();
+const categories = {
+ pizzas: 'Pizzas',
+ complementos: 'Complementos',
+ combos: 'Combos',
+ bebidas: 'Bebidas',
+};
+const drinks = [
+ {id:'refresco-portatil', name:'Refresco portátil', desc:'Acompaña los combos personales y el clásico mediano.', cat:'bebidas', image:'combo-personal'},
+ {id:'refresco-familiar', name:'Refresco de 2 litros', desc:'Acompaña los combos familiares y el especial mediano.', cat:'bebidas', image:'combo-especial-mediano'},
+];
+const menuItems = [...products, ...drinks];
+const combos = products.filter(product => product.cat === 'combos');
+const norm = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let filter = 'all';
+
+function productCard(product) {
+ const {id, name, desc, cat, image, options} = product;
+ const art = image
+  ? `<div class="drink-packshot ${id}"><img src="assets/${image}.webp" alt="" loading="lazy"></div>`
+  : `<img src="assets/${id}.webp" alt="" loading="lazy" width="350" height="230">`;
+ const action = options ? `
+  <span class="product-price">${options.length > 1 ? 'Desde' : 'Precio'}<strong>${money(Math.min(...options.map(option => option[1])))}</strong></span>
+  <button type="button" class="add-btn" data-add="${id}" aria-label="Elegir ${name}">Elegir +</button>` : `
+  <span class="product-price">Incluido en combos</span>
+  <a class="add-btn" href="#combos">Ver combos</a>`;
+ return `<article class="product-card">
+  <div class="product-art product-art--${cat}">
+   ${art}
+  </div>
+  <div class="product-body">
+   <h4>${name}</h4><p>${desc}</p>
+   <div class="product-bottom">${action}</div>
+  </div>
+ </article>`;
+}
+
+function renderProducts() {
+ const query = norm($('search').value.trim());
+ const shown = menuItems.filter(item => (filter === 'all' || item.cat === filter)
+  && norm(`${item.name} ${item.desc} ${categories[item.cat]}`).includes(query));
+ $('resultCount').textContent = `${shown.length} resultado${shown.length === 1 ? '' : 's'}`;
+ const sections = Object.entries(categories).map(([category, title]) => {
+  const items = shown.filter(item => item.cat === category);
+  if (!items.length) return '';
+  return `<section class="menu-category" aria-labelledby="menu-${category}">
+   <h3 class="menu-category-title" id="menu-${category}">${title}</h3>
+   <div class="product-grid">${items.map(item => productCard(item)).join('')}</div>
+  </section>`;
+ });
+ $('productGrid').innerHTML = shown.length
+  ? sections.join('')
+  : '<p class="empty-result">No encontramos productos. Probá con otra búsqueda.</p>';
+}
+
+function chooseProduct(event) {
+ const button = event.target.closest('[data-add]');
+ if (button) openProduct(button.dataset.add);
+}
+
+$('filters').addEventListener('click', event => {
+ const button = event.target.closest('[data-filter]');
+ if (!button) return;
+ filter = button.dataset.filter;
+ $('filters').querySelectorAll('[data-filter]').forEach(item => {
+  item.classList.toggle('active', item === button);
+  item.setAttribute('aria-pressed', String(item === button));
+ });
+ renderProducts();
+});
+$('search').addEventListener('input', renderProducts);
+$('productGrid').addEventListener('click', chooseProduct);
+renderProducts();
+
+const coverVideo = $('introVideo');
+const videoControl = $('videoControl');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function showVideoState(playing) {
+ videoControl.classList.toggle('is-playing', playing);
+ $('videoLabel').textContent = playing ? 'Pausar video' : 'Reproducir video';
+}
+
+function playCoverVideo() {
+ if (!coverVideo.getAttribute('src')) coverVideo.src = coverVideo.dataset.src;
+ coverVideo.play().catch(() => showVideoState(false));
+}
+
+videoControl.hidden = false;
+coverVideo.addEventListener('playing', () => {
+ coverVideo.classList.add('has-frame');
+ showVideoState(true);
+});
+coverVideo.addEventListener('pause', () => showVideoState(false));
+coverVideo.addEventListener('error', () => {
+ coverVideo.classList.remove('has-frame');
+ coverVideo.removeAttribute('src');
+ showVideoState(false);
+});
+videoControl.addEventListener('click', () => {
+ if (coverVideo.paused) playCoverVideo();
+ else coverVideo.pause();
+});
+reducedMotion.addEventListener('change', event => {
+ if (event.matches) coverVideo.pause();
+});
+if (!reducedMotion.matches && !navigator.connection?.saveData) playCoverVideo();
+const comboSection = $('combos');
+const comboImage = $('comboImage');
+const comboInfo = $('comboInfo');
+const featureCombo = $('featureCombo');
+const comboToggle = $('comboToggle');
+let comboIndex = 0;
+let autoRotate = !reducedMotion.matches;
+let carouselVisible = false;
+let rotationTimer;
+
+function showCombo(index, announce = false) {
+ comboIndex = (index + combos.length) % combos.length;
+ const combo = combos[comboIndex];
+ const price = money(combo.options[0][1]);
+ $('comboName').textContent = combo.name;
+ $('comboDescription').textContent = combo.desc;
+ $('comboPrice').textContent = price;
+ comboImage.src = `assets/${combo.id}.webp`;
+ featureCombo.setAttribute('aria-label', `Ver ${combo.name}`);
+ $('comboPosition').textContent = `${comboIndex + 1} / ${combos.length}`;
+ if (announce) $('comboStatus').textContent = `${combo.name}, ${price}. Combo ${comboIndex + 1} de ${combos.length}.`;
+ if (!reducedMotion.matches && comboInfo.animate) {
+  const fade = [{opacity: .35, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}];
+  comboInfo.animate(fade, {duration: 230, easing: 'ease-out'});
+  comboImage.animate(fade, {duration: 310, easing: 'ease-out'});
+ }
+ const nextImage = new Image();
+ nextImage.src = `assets/${combos[(comboIndex + 1) % combos.length].id}.webp`;
+}
+
+function setCarouselPlayback(playing) {
+ autoRotate = playing;
+ comboToggle.textContent = playing ? 'Pausar carrusel' : 'Reproducir carrusel';
+ resetRotation();
+}
+
+function resetRotation() {
+ window.clearInterval(rotationTimer);
+ if (!autoRotate || !carouselVisible) return;
+ rotationTimer = window.setInterval(() => {
+  const pointerOnCarousel = matchMedia('(hover: hover)').matches && comboSection.matches(':hover');
+  const focusInCarousel = comboSection.contains(document.activeElement) && document.activeElement !== comboToggle;
+  if (!document.hidden && !pointerOnCarousel && !focusInCarousel && !document.querySelector('dialog[open]')) {
+   showCombo(comboIndex + 1);
+  }
+ }, 5400);
+}
+
+function stepCombo(step) {
+ showCombo(comboIndex + step, true);
+ resetRotation();
+}
+
+featureCombo.addEventListener('click', () => openProduct(combos[comboIndex].id));
+$('previousCombo').addEventListener('click', () => stepCombo(-1));
+$('nextCombo').addEventListener('click', () => stepCombo(1));
+comboToggle.addEventListener('click', () => setCarouselPlayback(!autoRotate));
+reducedMotion.addEventListener('change', event => {
+ if (event.matches) setCarouselPlayback(false);
+});
+$('comboControls').hidden = false;
+setCarouselPlayback(autoRotate);
+const carouselObserver = new IntersectionObserver(([entry]) => {
+ carouselVisible = entry.isIntersecting;
+ resetRotation();
+}, {threshold: .28});
+carouselObserver.observe(comboSection);
+
 let current=null,qty=1,selected=0,toastTimer;
 function showDialog(d){if(!d.open){d.showModal();document.body.style.overflow='hidden';}}
 function closeDialog(d){if(d.open)d.close();}
-const introDialog = $('introDialog');
-const introVideo = $('introVideo');
-$('replayIntro').addEventListener('click', () => {
- showDialog(introDialog);
- introVideo.play().catch(() => {});
-});
-introDialog.addEventListener('close', () => introVideo.pause());
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('close',()=>{document.body.style.overflow='';});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d);}});}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog($(b.dataset.close))));
 function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;selected=0;$('detailImage').src=`assets/${id}.webp`;$('detailImage').alt=current.name;$('detailName').textContent=current.name;$('detailDescription').textContent=current.desc;$('sizeOptions').innerHTML=current.options.map(([label,price],i)=>`<label class="option"><input type="radio" name="size" value="${i}" ${i===0?'checked':''}><span>${label}</span><strong>${money(price)}</strong></label>`).join('');$('extraCheese').checked=false;$('extraTopping').checked=false;$('toppingNote').value='';updateDetail();showDialog($('productDialog'));}
