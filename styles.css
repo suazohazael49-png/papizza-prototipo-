@@ -379,13 +379,13 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .menu-disclaimer, .branch-pending { margin-top: 14px; color: var(--muted); font-size: .81rem; }
 
 .combos {
-  --combo-glow-size: min(48vw, 680px) 78%;
-  --combo-glow-position: 77% 45%;
+  --combo-paint-position: center 49%;
+  --combo-shade: linear-gradient(180deg, #101010d9, transparent 23%, #10101012 73%, var(--dark));
   padding: 0 var(--gutter) clamp(32px, 5.5vw, 72px);
   color: var(--cream);
   background:
-    radial-gradient(ellipse var(--combo-glow-size) at var(--combo-glow-position), #941e16, #461311 37%, transparent 77%),
-    radial-gradient(ellipse 50% 25% at 9% 0%, #351411, transparent),
+    var(--combo-shade),
+    url("assets/combos-pintura.webp") var(--combo-paint-position) / cover no-repeat,
     var(--dark);
 }
 .feature {
@@ -645,16 +645,18 @@ dialog h2 { font-size: clamp(2.5rem, 5vw, 3.65rem); }
   .product-price strong { font-size: .9rem; }
   .add-btn { min-height: 36px; padding-inline: 6px; font-size: .75rem; }
   .combos {
-    --combo-glow-size: 84% 43%;
-    --combo-glow-position: 50% 70%;
+    --combo-paint-position: 67% center;
+    --combo-shade: linear-gradient(180deg, #101010ed, #101010c4 32%, transparent 66%, var(--dark));
   }
-  .feature { grid-template-columns: 1fr; }
+  .feature { grid-template-columns: minmax(0, 1fr); }
   .feature-copy { padding-block: 24px 0; }
+  .feature h2 { font-size: clamp(2.25rem, 15.5vw, 4rem); overflow-wrap: anywhere; }
   .feature-art img { width: min(100%, 310px); }
   .feature-art { padding-bottom: 14px; }
   .product-art--bebidas .drink-packshot { scale: .94; }
   .product-art--bebidas { min-height: 124px; }
   .branch-grid { gap: 9px; }
+  .branches .section-head h2 { font-size: clamp(2rem, 12.25vw, 4.6rem); overflow-wrap: anywhere; }
   .branch-card { padding: 13px; }
   .branch-card h3 { font-size: 2rem; }
   .branch-card p, .branch-link { font-size: .8rem; }
