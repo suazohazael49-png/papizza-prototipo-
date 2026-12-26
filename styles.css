@@ -369,9 +369,14 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .menu-disclaimer, .branch-pending { margin-top: 14px; color: var(--muted); font-size: .81rem; }
 
 .combos {
+  --combo-glow-size: min(48vw, 680px) 78%;
+  --combo-glow-position: 77% 45%;
   padding: 0 var(--gutter) clamp(32px, 5.5vw, 72px);
   color: var(--cream);
-  background: linear-gradient(145deg, #780806, #650706 60%, #470809);
+  background:
+    radial-gradient(ellipse var(--combo-glow-size) at var(--combo-glow-position), #941e16, #461311 37%, transparent 77%),
+    radial-gradient(ellipse 50% 25% at 9% 0%, #351411, transparent),
+    var(--dark);
 }
 .feature {
   width: min(100%, var(--section-width));
@@ -389,18 +394,19 @@ fieldset { margin: 0; padding: 0; border: 0; }
 .feature-copy p { margin-top: 6px; max-width: 330px; color: #ffe8d5; }
 .feature-details p { min-height: 3.1em; }
 .feature-actions { margin-top: 16px; gap: 12px 20px; }
+.feature-actions .btn-dark { border-color: #fff1db75; }
+.feature-actions .btn-dark:hover { border-color: var(--cream); }
 .feature-price { color: var(--gold); font: 800 clamp(2.05rem, 4vw, 3.5rem)/1 var(--display); }
 .feature-art {
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse closest-side, #d5372045, transparent);
 }
 .feature-art img {
   width: min(100%, 555px);
   height: auto;
   aspect-ratio: 457 / 380;
   object-fit: contain;
-  filter: drop-shadow(0 19px 22px #300000ad);
+  filter: drop-shadow(0 19px 22px #080404d9);
 }
 .combo-dots { display: flex; justify-content: center; margin-inline: auto; }
 .combo-dots button {
@@ -621,6 +627,10 @@ dialog h2 { font-size: clamp(2.5rem, 5vw, 3.65rem); }
   .product-bottom { align-items: center; gap: 4px; padding-top: 8px; }
   .product-price strong { font-size: .9rem; }
   .add-btn { min-height: 36px; padding-inline: 6px; font-size: .75rem; }
+  .combos {
+    --combo-glow-size: 84% 43%;
+    --combo-glow-position: 50% 70%;
+  }
   .feature { grid-template-columns: 1fr; }
   .feature-copy { padding-block: 24px 0; }
   .feature-art img { width: min(100%, 310px); }
