@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=papizza-visual-4">
+  <link rel="stylesheet" href="styles.css?v=papizza-visual-5">
 </head>
 <body>
   <a class="skip-link" href="#menu">Ir al menú</a>
@@ -91,55 +91,57 @@
       <span class="visually-hidden" id="comboStatus" role="status"></span>
     </section>
 
-    <section class="section menu-section" id="menu" aria-labelledby="menuTitle">
-      <div class="section-head">
-        <h2 id="menuTitle">El menú<span>.</span></h2>
-        <p>Encontrá tus pizzas, combos, complementos y bebidas. Elegí el tamaño y los extras al armar tu pedido.</p>
-      </div>
-      <div class="menu-tools">
-        <div class="filters" id="filters" role="group" aria-label="Categorías del menú">
-          <button type="button" class="active" data-filter="all" aria-pressed="true">Todo</button>
-          <button type="button" data-filter="pizzas" aria-pressed="false">Pizzas</button>
-          <button type="button" data-filter="complementos" aria-pressed="false">Complementos</button>
-          <button type="button" data-filter="combos" aria-pressed="false">Combos</button>
-          <button type="button" data-filter="bebidas" aria-pressed="false">Bebidas</button>
+    <div class="menu-and-branches">
+      <section class="section menu-section" id="menu" aria-labelledby="menuTitle">
+        <div class="section-head">
+          <h2 id="menuTitle">El menú<span>.</span></h2>
+          <p>Encontrá tus pizzas, combos, complementos y bebidas. Elegí el tamaño y los extras al armar tu pedido.</p>
         </div>
-        <label class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.2"></circle><path d="m15 15 5 5" stroke-linecap="round"></path>
-          </svg>
-          <input id="search" type="search" placeholder="Buscar en el menú" aria-label="Buscar en el menú">
-        </label>
-      </div>
-      <div class="menu-note">
-        <span id="resultCount" aria-live="polite"></span>
-        <a href="assets/menu-original.pdf" target="_blank" rel="noopener">Menú en PDF <span class="external-arrow" aria-hidden="true"></span></a>
-      </div>
-      <div id="productGrid" class="menu-results"></div>
-      <p class="menu-disclaimer">Precios del menú de La Picota en lempiras, sujetos a confirmación por sucursal.</p>
-    </section>
+        <div class="menu-tools">
+          <div class="filters" id="filters" role="group" aria-label="Categorías del menú">
+            <button type="button" class="active" data-filter="all" aria-pressed="true">Todo</button>
+            <button type="button" data-filter="pizzas" aria-pressed="false">Pizzas</button>
+            <button type="button" data-filter="complementos" aria-pressed="false">Complementos</button>
+            <button type="button" data-filter="combos" aria-pressed="false">Combos</button>
+            <button type="button" data-filter="bebidas" aria-pressed="false">Bebidas</button>
+          </div>
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.2"></circle><path d="m15 15 5 5" stroke-linecap="round"></path>
+            </svg>
+            <input id="search" type="search" placeholder="Buscar en el menú" aria-label="Buscar en el menú">
+          </label>
+        </div>
+        <div class="menu-note">
+          <span id="resultCount" aria-live="polite"></span>
+          <a href="assets/menu-original.pdf" target="_blank" rel="noopener">Menú en PDF <span class="external-arrow" aria-hidden="true"></span></a>
+        </div>
+        <div id="productGrid" class="menu-results"></div>
+        <p class="menu-disclaimer">Precios del menú de La Picota en lempiras, sujetos a confirmación por sucursal.</p>
+      </section>
 
-    <section class="section branches" id="sucursales" aria-labelledby="branchesTitle">
-      <div class="section-head">
-        <h2 id="branchesTitle">Nuestras sucursales<span>.</span></h2>
-        <p>Elegí tu sucursal en La Paz para consultar disponibilidad y hacer tu pedido.</p>
-      </div>
-      <div class="branch-grid">
-        <article class="branch-card">
-          <div class="branch-mark" aria-hidden="true"><img src="assets/symbol-red.png" alt="" width="32" height="32" loading="lazy"></div>
-          <h3>Centro</h3>
-          <p>Planta baja del Hotel Urquía, La Paz.</p>
-          <a href="https://wa.me/50498844211" target="_blank" rel="noopener" class="branch-link">WhatsApp · 9884-4211 <span class="external-arrow" aria-hidden="true"></span></a>
-        </article>
-        <article class="branch-card">
-          <div class="branch-mark" aria-hidden="true"><img src="assets/symbol-red.png" alt="" width="32" height="32" loading="lazy"></div>
-          <h3>La Picota</h3>
-          <p>La Picota, La Paz, Honduras.</p>
-          <a href="https://wa.me/50487688118" target="_blank" rel="noopener" class="branch-link">WhatsApp · 8768-8118 <span class="external-arrow" aria-hidden="true"></span></a>
-        </article>
-      </div>
-      <p class="branch-pending"><strong>Yarumela</strong> · Ubicación y contacto por confirmar.</p>
-    </section>
+      <section class="section branches" id="sucursales" aria-labelledby="branchesTitle">
+        <div class="section-head">
+          <h2 id="branchesTitle">Nuestras sucursales<span>.</span></h2>
+          <p>Elegí tu sucursal en La Paz para consultar disponibilidad y hacer tu pedido.</p>
+        </div>
+        <div class="branch-grid">
+          <article class="branch-card">
+            <div class="branch-mark" aria-hidden="true"><img src="assets/symbol-red.png" alt="" width="32" height="32" loading="lazy"></div>
+            <h3>Centro</h3>
+            <p>Planta baja del Hotel Urquía, La Paz.</p>
+            <a href="https://wa.me/50498844211" target="_blank" rel="noopener" class="branch-link">WhatsApp · 9884-4211 <span class="external-arrow" aria-hidden="true"></span></a>
+          </article>
+          <article class="branch-card">
+            <div class="branch-mark" aria-hidden="true"><img src="assets/symbol-red.png" alt="" width="32" height="32" loading="lazy"></div>
+            <h3>La Picota</h3>
+            <p>La Picota, La Paz, Honduras.</p>
+            <a href="https://wa.me/50487688118" target="_blank" rel="noopener" class="branch-link">WhatsApp · 8768-8118 <span class="external-arrow" aria-hidden="true"></span></a>
+          </article>
+        </div>
+        <p class="branch-pending"><strong>Yarumela</strong> · Ubicación y contacto por confirmar.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="footer">
