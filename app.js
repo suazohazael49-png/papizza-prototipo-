@@ -31,19 +31,19 @@ const products=[
  combo('combo-especial-familiar','Especial familiar','1 gigante Deluxe, 12 pechurricas, 6 panes de ajo y 1 refresco de 2 litros.',739)
 ];
 const categories={pizzas:'Pizzas',complementos:'Complementos',combos:'Combos'};
-const hero=$('inicio'),video=$('introVideo'),final=$('heroFinal');
-let introDone=false;let fallbackTimer;
-function finishIntro(){if(introDone)return;introDone=true;clearTimeout(fallbackTimer);video.pause();hero.classList.add('complete');final.inert=false;$('introBrand').setAttribute('aria-hidden','true');$('replayIntro').hidden=false;}
-function playIntro(){clearTimeout(fallbackTimer);introDone=false;hero.classList.remove('complete');final.inert=true;$('introBrand').removeAttribute('aria-hidden');$('replayIntro').hidden=true;video.currentTime=0;video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
-video.addEventListener('ended',finishIntro);video.addEventListener('error',finishIntro);video.addEventListener('timeupdate',()=>{if(video.duration)$('filmProgress').style.width=`${100*video.currentTime/video.duration}%`;});
-$('replayIntro').addEventListener('click',playIntro);document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(a.getAttribute('href')!=='#inicio')finishIntro();}));
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)finishIntro();else {video.muted=true;video.play().catch(finishIntro);fallbackTimer=setTimeout(finishIntro,25000);}
 let filter='all';const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function renderProducts(){const query=norm($('search').value.trim());const shown=products.filter(p=>(filter==='all'||p.cat===filter)&&norm(`${p.name} ${p.desc}`).includes(query));$('resultCount').textContent=`${shown.length} producto${shown.length===1?'':'s'}`;$('productGrid').innerHTML=shown.length?shown.map(p=>`<article class="product-card"><div class="product-art"><span class="product-category">${categories[p.cat]}</span><img src="assets/${p.id}.webp" alt="${p.name}" loading="lazy" width="350" height="230"></div><div class="product-body"><h3>${p.name}</h3><p>${p.desc}</p><div class="product-bottom"><span class="product-price">${p.options.length>1?'Desde':'Precio'}<strong>${money(Math.min(...p.options.map(o=>o[1])))}</strong></span><button class="add-btn" data-add="${p.id}" aria-label="Elegir ${p.name}">Elegir +</button></div></div></article>`).join(''):'<div class="empty-result">No encontramos productos. Probá con otra búsqueda.</div>';}
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});renderProducts();});$('search').addEventListener('input',renderProducts);$('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)openProduct(b.dataset.add);});$('featureCombo').addEventListener('click',()=>openProduct('combo-personal'));renderProducts();
 let current=null,qty=1,selected=0,toastTimer;
 function showDialog(d){if(!d.open){d.showModal();document.body.style.overflow='hidden';}}
 function closeDialog(d){if(d.open)d.close();}
+const introDialog = $('introDialog');
+const introVideo = $('introVideo');
+$('replayIntro').addEventListener('click', () => {
+ showDialog(introDialog);
+ introVideo.play().catch(() => {});
+});
+introDialog.addEventListener('close', () => introVideo.pause());
 for(const d of document.querySelectorAll('dialog')){d.addEventListener('close',()=>{document.body.style.overflow='';});d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d);}});}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeDialog($(b.dataset.close))));
 function openProduct(id){current=products.find(p=>p.id===id);if(!current)return;qty=1;selected=0;$('detailImage').src=`assets/${id}.webp`;$('detailImage').alt=current.name;$('detailName').textContent=current.name;$('detailDescription').textContent=current.desc;$('sizeOptions').innerHTML=current.options.map(([label,price],i)=>`<label class="option"><input type="radio" name="size" value="${i}" ${i===0?'checked':''}><span>${label}</span><strong>${money(price)}</strong></label>`).join('');$('extraCheese').checked=false;$('extraTopping').checked=false;$('toppingNote').value='';updateDetail();showDialog($('productDialog'));}
@@ -81,9 +81,9 @@ $('customerPhone').addEventListener('input',()=> $('customerPhone').setCustomVal
 
 const safe=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function details(x){return [x.option,x.cheese?'Orilla de queso extra':'',x.topping?`Topping extra${x.note?' ('+x.note+')':''}`:''].filter(Boolean).join(' · ');}
-function renderCart(){$('cartCount').textContent=cart.reduce((sum,x)=>sum+x.qty,0);updateTotals();$('sendOrder').disabled=!cart.length;$('cartItems').innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(p=>p.id===x.id);return `<article class="cart-line"><img src="assets/${p.id}.webp" alt=""><div><h3>${p.name}</h3><p>${safe(details(x))}</p><div class="stepper"><button type="button" data-action="minus" data-index="${i}" aria-label="Reducir cantidad de ${p.name}">−</button><span>${x.qty}</span><button type="button" data-action="plus" data-index="${i}" aria-label="Aumentar cantidad de ${p.name}">+</button><button type="button" class="remove" data-action="remove" data-index="${i}">Quitar</button></div></div><strong>${money(x.qty*x.unit)}</strong></article>`;}).join(''):'<p style="color:#bcb4ae;padding:24px 0">Todavía no agregaste productos. Explorá el menú y elegí tus favoritos.</p>';}
+function renderCart(){$('cartCount').textContent=cart.reduce((sum,x)=>sum+x.qty,0);updateTotals();$('sendOrder').disabled=!cart.length;$('cartItems').innerHTML=cart.length?cart.map((x,i)=>{const p=products.find(p=>p.id===x.id);return `<article class="cart-line"><img src="assets/${p.id}.webp" alt=""><div><h3>${p.name}</h3><p>${safe(details(x))}</p><div class="stepper"><button type="button" data-action="minus" data-index="${i}" aria-label="Reducir cantidad de ${p.name}">−</button><span>${x.qty}</span><button type="button" data-action="plus" data-index="${i}" aria-label="Aumentar cantidad de ${p.name}">+</button><button type="button" class="remove" data-action="remove" data-index="${i}">Quitar</button></div></div><strong>${money(x.qty*x.unit)}</strong></article>`;}).join(''):'<p class="cart-empty">Todavía no agregaste productos. Explorá el menú y elegí tus favoritos.</p>';}
 $('cartItems').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const i=Number(b.dataset.index);if(!cart[i])return;if(b.dataset.action==='remove')cart.splice(i,1);else if(b.dataset.action==='minus'){if(--cart[i].qty<=0)cart.splice(i,1);}else cart[i].qty=Math.min(99,cart[i].qty+1);saveCart();});
-$('openCart').addEventListener('click',()=>{finishIntro();renderCart();showDialog($('cartDialog'));});
+$('openCart').addEventListener('click',()=>{renderCart();showDialog($('cartDialog'));});
 $('checkout').addEventListener('submit',e=>{
  e.preventDefault();if(!cart.length)return;
  const branches={picota:['La Picota','50487688118'],centro:['Centro','50498844211']},branch=branches[$('branch').value];if(!branch)return;

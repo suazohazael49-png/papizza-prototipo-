@@ -4,7 +4,7 @@ PAPIZZA × SKYSTUDIO — PROTOTIPO WEB
 2. Abrí index.html con Chrome, Edge o Firefox. No requiere XAMPP, Node ni instalación.
 3. Para editar, abrí la carpeta con Visual Studio Code. También podés usar Live Server.
 
-El vídeo intro.mp4 contiene los dos clips suministrados unidos, sin audio. La marca permanece desde el primer fotograma hasta el final; después se muestra una portada estática. Hay botones de saltar y repetir la intro. El vídeo horizontal se recorta para pantallas verticales.
+La portada muestra una imagen editorial ilustrativa. El botón Ver video abre los clips suministrados, unidos en intro.mp4 y sin audio.
 
 El menú, los productos y las fotografías se basan en Menu Papizza.pdf (La Picota). Los combos se compusieron con las fotos extraídas del PDF y la pizza mixta con las dos mitades del menú. El símbolo y la palabra PAPIZZA proceden del logotipo del PDF, recoloreados para el hero; se omitió el subtítulo La Picota en la marca general. No se identificó la fuente tipográfica exacta del logotipo; se usó directamente su imagen. Las tipografías de los textos son Barlow Condensed y DM Sans (Google Fonts), con fuentes de respaldo si no hay internet.
 
